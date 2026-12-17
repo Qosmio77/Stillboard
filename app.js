@@ -790,11 +790,24 @@ $('share').onclick = () => {
   openPanel(
     'share',
     '分享資訊板',
-    '<div class="pairing"><div id="qr"><img src="assets/share.png" alt="開啟 Stillboard 的公開網址"></div>' +
-      '<p id="address">https://bookingyou.app/stillboard/</p>' +
+    '<div class="pairing"><div id="qr"></div>' +
+      '<p id="address"></p>' +
       '<p>用另一部手機或平板掃碼，再於瀏覽器選單加入主畫面。只會分享網址，你的紀錄和設定會留在這部裝置。</p>' +
       '<button id="copy-address" class="primary">複製網址</button></div>',
   );
+  // Share only the installation directory, never a private query or fragment.
+  const address = new URL('./', location.href).href;
+  $('address').textContent = address;
+  try {
+    const code = qrcode(0, 'M');
+    code.addData(address);
+    code.make();
+    $('qr').innerHTML = code.createSvgTag(5, 24);
+    $('qr').setAttribute('aria-label', '開啟 Stillboard 的二維碼');
+    $('qr').setAttribute('role', 'img');
+  } catch {
+    $('qr').textContent = '請複製下方網址。';
+  }
   $('copy-address').onclick = async () => {
     try {
       await navigator.clipboard.writeText($('address').textContent);
@@ -821,7 +834,7 @@ $('about').onclick = () => {
       '<p>時鐘及天氣相片按時段和天氣狀況切換，並非即時影像。<a href="assets/credits.txt" target="_blank" rel="noreferrer">相片、圖示及字型來源</a></p>' +
       '<p>「自訂」提供交通、環境、新聞及市場卡。載入時，瀏覽器會連線至所選供應商。相片保留在本機，移除網站資料會同時移除相片及記錄。</p>' +
       '<p>熱門科技來自 Hacker News。農曆宜忌用於民俗參考。<a href="lib/lunar-license.txt" target="_blank" rel="noreferrer">農曆</a>、<a href="lib/suncalc-license.txt" target="_blank" rel="noreferrer">月相</a>及<a href="lib/qrcode-license.txt" target="_blank" rel="noreferrer">二維碼</a>授權。</p>' +
-      '<p><a href="/" target="_blank" rel="noopener">BookingYou 主頁</a></p>',
+      '<p><a href="https://bookingyou.app/" target="_blank" rel="noopener">BookingYou 主頁</a></p>',
   );
 };
 $('update').onclick = () => {

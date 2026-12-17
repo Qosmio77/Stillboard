@@ -735,7 +735,10 @@ input::-webkit-date-and-time-value {
   letter-spacing: 0.22em;
   margin: 0 0 12px;
 }
-#qr img {
+#address { overflow-wrap: anywhere; }
+#qr svg {
+  height: auto;
+  background: white;
   width: min(224px, 70%);
   border-radius: 12px;
   margin: 6px 0 12px;
