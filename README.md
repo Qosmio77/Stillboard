@@ -1,0 +1,38 @@
+# Stillboard
+
+[繁體中文](README.zh-HK.md) · [Live demo](https://bookingyou.app/stillboard/) · [Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
+
+Turn a spare phone or tablet into a Hong Kong desk display. Keep the harbour clock and weather visible while switching between your day, focus sessions, news and custom cards. The interface uses Traditional Chinese. The demo is the original BookingYou deployment and may differ from this standalone build.
+
+![Stillboard desktop in a network-isolated test](screenshots/desktop.png)
+
+## Try it
+
+Run the following from the extracted project directory with Python 3 installed.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Open [localhost](http://127.0.0.1:8080/). Tap the clock for a full-screen view, choose 日常 for daily tasks or 自訂 to arrange cards. Use the share button on a **public HTTPS deployment** to send its address to another device. A localhost address works only on the device running the server.
+
+## What runs where
+
+- The clock, calendar, focus timer and manual AI usage log run in the browser. No account credentials or API keys are required. Usage figures are entered by hand.
+- Personal entries, preferences and photos use browser storage. They can be seen by others using the same browser profile. Clearing site data can erase them. Sharing sends only the installation URL.
+- Weather, traffic, finance and news need network access. Sources can block requests or change availability. The Yahoo Finance chart request uses proxy.cors.dev, which can see the symbol and client IP. Review [provider notes](NOTICE.md) before enabling external cards.
+- The holiday snapshot covers 2025–2027. The app shell can reopen offline after a successful first load on HTTPS or localhost. Live cards may show cached values or be unavailable.
+
+## Deploy
+
+Serve the repository contents on a dedicated static HTTPS origin. For GitHub Pages, select **Settings → Pages → Deploy from a branch → main → / (root)** and save. No build step is needed. Open the published URL with its trailing slash. Verify the share code points there and reload offline after the service worker activates. Browser storage is shared by origin, so avoid hosting untrusted apps alongside this one.
+
+## Mobile
+
+<img src="screenshots/mobile.png" width="310" alt="Stillboard mobile layout with external feeds blocked">
+
+Both screenshots are actual Chromium captures with third-party requests blocked to demonstrate the unavailable-weather state. They contain no sample usage figures.
+
+## Provenance and licence
+
+Maintained by [Qosmio77](https://github.com/Qosmio77). See [original commits](HISTORY.md), [MIT licence for original code](LICENSE) and [third-party conditions](NOTICE.md). Photos, feeds, logos, fonts and vendored libraries retain their respective terms.
