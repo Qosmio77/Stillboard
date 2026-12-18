@@ -1,0 +1,33 @@
+name: Restore Stillboard v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.repository == 'Qosmio77/Stillboard' && github.actor == 'Qosmio77'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify bundle and merge original history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo 'b8e144bd7083e5146e063909dca91ff0ab31f87623888a107cba839c0eeca65f  Stillboard.bundle' | sha256sum -c -
+          git bundle verify Stillboard.bundle
+          git fetch ./Stillboard.bundle refs/heads/main:refs/heads/imported refs/tags/v1.0.0:refs/tags/v1.0.0
+          test "$(git rev-parse imported)" = 13db02f7dba4056bb5f4b2c781a036703b80d89f
+          test "$(git rev-parse v1.0.0^{commit})" = "$(git rev-parse imported)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-commit --no-ff --allow-unrelated-histories imported
+          git rm Stillboard.bundle
+          git commit -m 'Merge the standalone Stillboard source and original development history'
+          git push --atomic origin HEAD:main refs/tags/v1.0.0
+          git archive --prefix=Stillboard/ --format=zip -o Stillboard-v1.0.0.zip v1.0.0
+          gh release create v1.0.0 Stillboard-v1.0.0.zip --verify-tag --title 'Stillboard v1.0.0' --notes-file CHANGELOG.md
