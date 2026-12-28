@@ -52,7 +52,7 @@ let settings = {
   zone: 'hk',
   h12: false,
   seconds: true,
-  theme: 'light',
+  theme: 'local',
   remaining: false,
   weatherPicture: 'auto',
   clockCard: 'regular',
@@ -180,6 +180,9 @@ function appearance(skin, size, photo = settings.photo, material = settings.mate
   else delete document.body.dataset.photo;
   syncClockPhoto();
   document.documentElement.dataset.size = size;
+  syncThemeColor();
+}
+function syncThemeColor() {
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body)
     .getPropertyValue('--bg')
     .trim();
@@ -239,7 +242,7 @@ $('look').onclick = () => {
       '<div id="art-grid" class="skins">' +
       choices('skin', themes) +
       '</div>' +
-      '<p id="scene-tip">「維港一日」跟主時鐘自動切換日景、晨昏及夜景。</p>' +
+      '<p id="scene-tip">「維港一日」隨日夜自動切換日景、晨昏及夜景。</p>' +
       '<div class="buttons"><button id="undo">取消</button><button class="primary" id="keep">套用</button></div>',
   );
   const showGroup = (showPhotos) => {
@@ -360,9 +363,8 @@ $('clock-toggle').onclick = () => {
   if (settings.layout === 'clock') toast('再按一下時鐘，返回資訊板。');
 };
 
-function applySettings() {
-  const [name, , , timeZone, short] = cities[settings.zone] || ['本地時間', 0, 0, undefined, ''];
-  formatter = new Intl.DateTimeFormat('en-GB', {
+function clockFormatter(timeZone) {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone,
     hourCycle: 'h23',
     year: 'numeric',
@@ -372,6 +374,15 @@ function applySettings() {
     minute: '2-digit',
     second: '2-digit',
   });
+}
+function clockParts(format, now) {
+  const parts = {};
+  for (const p of format.formatToParts(now)) parts[p.type] = Number(p.value);
+  return parts;
+}
+function applySettings() {
+  const [name, , , timeZone, short] = cities[settings.zone] || ['本地時間', 0, 0, undefined, ''];
+  formatter = clockFormatter(timeZone);
   chooseLayout(settings.layout);
   applyCardSizes(settings);
   document.body.classList.toggle('plain-weather', settings.weatherPicture === 'off');
@@ -394,23 +405,99 @@ function applySettings() {
   $('seconds').hidden = !settings.seconds;
   tick();
 }
-function harbourPhase(hour) {
+// Use the device's time zone without requesting or transmitting its GPS position.
+// Recheck it once a minute while the board is open, and immediately on resume.
+const solarDays = new Map();
+let hkSun = get('sun.hk');
+let temporaryMode = null;
+const calendarDate = (t) => t.year + '-' + two(t.month) + '-' + two(t.day);
+function estimateSun(solar, format, noon, lat, lon) {
+  // A late sunset can fall after midnight. Only keep events on the requested civil date.
+  for (const offset of [0, -1, 1]) {
+    const times = StillSunCalc.getTimes(new Date(noon + offset * 86400000), lat, lon);
+    for (const key of ['rise', 'set']) {
+      const ms = Math.round(+times['sun' + key] / 60000) * 60000;
+      if (Number.isFinite(ms) && calendarDate(clockParts(format, ms)) === solar.date) solar[key] = ms;
+    }
+    if (solar.rise !== undefined && solar.set !== undefined) break;
+  }
+  solar.estimated = true;
+  if (solar.rise === undefined && solar.set === undefined)
+    solar.polarNight = StillSunCalc.getPosition(new Date(noon), lat, lon).altitude < 0;
+}
+function solarDay(zone, now) {
+  const minute = Math.floor(now.getTime() / 60000);
+  const cached = solarDays.get(zone);
+  if (cached?.minute === minute) return cached;
+  const format = clockFormatter(cities[zone]?.[3]);
+  const timeZone = format.resolvedOptions().timeZone;
+  const t = clockParts(format, now);
+  const date = calendarDate(t);
+  if (cached?.date === date && cached.timeZone === timeZone) {
+    cached.minute = minute;
+    return cached;
+  }
+
+  const city = cities[zone] || Object.values(cities).find((item) => item[3] === timeZone);
+  const place = city?.[0] || timeZone.split('/').pop().replaceAll('_', ' ');
+  const solar = { minute, date, timeZone, place };
+  if (timeZone === 'Asia/Hong_Kong' && hkSun?.date === date) {
+    solar.rise = Date.parse(date + 'T' + hkSun.sunrise + ':00+08:00');
+    solar.set = Date.parse(date + 'T' + hkSun.sunset + ':00+08:00');
+  }
+  if (!(solar.rise < solar.set)) {
+    const coords = city ? city.slice(1, 3) : zoneLocations[timeZone];
+    const noon = +now + (720 - t.hour * 60 - t.minute) * 60000;
+    // A fixed UTC offset alone provides no latitude. Approximate at the equator.
+    estimateSun(solar, format, noon, ...(coords || [0, -now.getTimezoneOffset() / 4]));
+  }
+  const time = (ms) => {
+    if (ms === undefined) return '—';
+    const parts = clockParts(format, ms);
+    return two(parts.hour) + ':' + two(parts.minute);
+  };
+  let hours = '日出 ' + time(solar.rise) + '　日落 ' + time(solar.set);
+  if (solar.polarNight !== undefined) hours = solar.polarNight ? '全日為夜間' : '全日為日間';
+  solar.label = place + '今日 · ' + hours + (solar.estimated ? '（估算）' : '');
+  solarDays.set(zone, solar);
+  return solar;
+}
+function themeSun(theme, zone, now) {
+  if (theme === 'local') return solarDay('device', now);
+  if (theme === 'auto') return solarDay(zone, now);
+  return null;
+}
+function isNight(solar, now) {
+  if (solar.polarNight !== undefined) return solar.polarNight;
+  if (solar.set < solar.rise) return now >= solar.set && now < solar.rise;
+  return now < solar.rise || now >= solar.set;
+}
+function solarPeriod(solar, now) {
+  // Before the first event, the current mode still belongs to the previous day's last event.
+  const first = Math.min(solar.rise ?? Infinity, solar.set ?? Infinity);
+  return Date.parse(solar.date) - (now < first ? 86400000 : 0);
+}
+function harbourPhase(hour, solar, now) {
+  if (solar) {
+    if (isNight(solar, now)) return 'twilight';
+    const golden = Math.abs(now - solar.rise) < 3600000 || Math.abs(now - solar.set) < 3600000;
+    return golden ? 'golden' : 'harbour';
+  }
   if (hour < 5 || hour >= 19) return 'twilight';
   if (hour < 7 || hour >= 17) return 'golden';
   return 'harbour';
 }
 function tick() {
-  const t = {};
   const now = new Date();
-  for (const p of formatter.formatToParts(now)) t[p.type] = Number(p.value);
-  const phase = harbourPhase(t.hour);
+  const t = clockParts(formatter, now);
+  const solar = themeSun(settings.theme, settings.zone, now);
+  const phase = harbourPhase(t.hour, solar, now);
   if (document.body.dataset.phase !== phase) {
     document.body.dataset.phase = phase;
     syncClockPhoto();
   }
   if (secondFormatter) {
-    const u = {};
-    for (const p of secondFormatter.formatToParts(now)) u[p.type] = Number(p.value);
+    const u = clockParts(secondFormatter, now);
     const dayIndex = (value) => Date.UTC(value.year, value.month - 1, value.day) / 86400000;
     const difference = dayIndex(u) - dayIndex(t);
     const suffix =
@@ -431,18 +518,49 @@ function tick() {
   $('ap').textContent = settings.h12 ? (t.hour < 12 ? 'AM' : 'PM') : '';
   $('date').textContent = t.year + '年' + t.month + '月' + t.day + '日';
   $('weekday').textContent = '星期' + '日一二三四五六'[new Date(t.year, t.month - 1, t.day).getDay()];
-  const dim = settings.theme === 'night' || (settings.theme === 'auto' && (t.hour >= 23 || t.hour < 7));
+  const scheduled = solar
+    ? isNight(solar, now)
+    : settings.theme === 'night' || (settings.theme === 'fixed' && (t.hour >= 23 || t.hour < 7));
+  if (
+    temporaryMode &&
+    (!solar ||
+      temporaryMode.night === scheduled ||
+      temporaryMode.timeZone !== solar.timeZone ||
+      temporaryMode.period !== solarPeriod(solar, now))
+  )
+    temporaryMode = null;
+  const dim = temporaryMode?.night ?? scheduled;
   if (night !== dim) {
     night = dim;
     document.body.classList.toggle('night', night);
     syncMaterial();
+    syncThemeColor();
     $('theme').innerHTML = icon(night ? 'sun' : 'moon');
     $('theme').setAttribute('aria-pressed', String(night));
   }
+  const action = temporaryMode ? '恢復自動切換' : night ? '切換至日間模式' : '切換至夜間模式';
+  const title = solar ? action + ' · ' + solar.label : action;
+  if ($('theme').title !== title) $('theme').title = title;
+  if (currentPanel === 'settings') previewSun(now);
   updateTimer();
   updateResets();
 }
 $('theme').onclick = () => {
+  const now = new Date();
+  const solar = themeSun(settings.theme, settings.zone, now);
+  if (solar) {
+    // A quick tap overrides only this part of the day. The next sunrise/sunset restores the schedule.
+    temporaryMode = temporaryMode
+      ? null
+      : { night: !night, timeZone: solar.timeZone, period: solarPeriod(solar, now) };
+    tick();
+    toast(
+      temporaryMode
+        ? '暫時切換至' + (night ? '夜間' : '日間') + '模式，再按一下恢復自動'
+        : '已恢復自動切換',
+    );
+    return;
+  }
   settings.theme = night ? 'light' : 'night';
   save('settings', settings);
   tick();
@@ -555,6 +673,15 @@ function select(id, label, items, value) {
     '</select></label>'
   );
 }
+function previewSun(now) {
+  const hint = $('sun-hours');
+  const solar = themeSun($('choose-theme').value, $('choose-zone').value, now);
+  const text = solar?.label || '';
+  if (hint.textContent !== text) {
+    hint.textContent = text;
+    hint.hidden = !solar;
+  }
+}
 $('settings').onclick = () => {
   let names = Object.fromEntries(Object.keys(cities).map((key) => [key, cities[key][0]]));
   openPanel(
@@ -578,10 +705,17 @@ $('settings').onclick = () => {
       ) +
       select(
         'choose-theme',
-        '畫面亮度',
-        { light: '日間', night: '夜間', auto: '按時鐘地區自動調暗（23:00 至 07:00）' },
+        '日夜模式',
+        {
+          local: '自動 · 本地日落至日出',
+          auto: '自動 · 時鐘地區日落至日出',
+          light: '日間',
+          night: '夜間',
+          fixed: '定時 · 時鐘地區 23:00 至 07:00',
+        },
         settings.theme,
       ) +
+      '<p id="sun-hours" aria-live="polite" hidden></p>' +
       '<p>輕按時鐘切換顯示模式。按調色盤更改主題及字體大小。</p><button class="primary wide">儲存設定</button></form>',
   );
   $('options').insertAdjacentHTML(
@@ -596,6 +730,9 @@ $('settings').onclick = () => {
     closePanel();
     Stillboard.hub();
   };
+  $('choose-theme').setAttribute('aria-describedby', 'sun-hours');
+  $('choose-theme').onchange = $('choose-zone').onchange = () => previewSun(new Date());
+  previewSun(new Date());
   $('choose-clock-card').onchange = $('choose-weather-card').onchange = () =>
     applyCardSizes({
       clockCard: $('choose-clock-card').value,
@@ -603,6 +740,7 @@ $('settings').onclick = () => {
     });
   $('options').onsubmit = (e) => {
     e.preventDefault();
+    temporaryMode = null;
     Object.assign(settings, {
       secondZone: $('choose-second').value,
       layout: $('choose-layout').value,
@@ -759,6 +897,16 @@ async function loadWarnings() {
     node.classList.add('missing');
   }
 }
+async function refreshSun(id) {
+  // Share the Observatory request with current(), even if the station reading fails.
+  const today = await BoardWeather.sun().catch(() => null);
+  if (!today || id !== weatherId || today.date !== hkToday()) return;
+  if (hkSun?.date === today.date && hkSun.sunrise === today.sunrise && hkSun.sunset === today.sunset) return;
+  hkSun = today;
+  save('sun.hk', today);
+  solarDays.clear();
+  tick();
+}
 async function loadWeather() {
   loadWarnings();
   const id = ++weatherId,
@@ -766,6 +914,7 @@ async function loadWeather() {
     cached = get(key);
   $('weather-refresh').classList.add('busy');
   showWeather(cached);
+  refreshSun(id);
   try {
     const data = await BoardWeather.current();
     if (id !== weatherId) return;
@@ -1066,6 +1215,8 @@ function editUsage(id) {
 }
 function resume() {
   if (document.hidden) return;
+  solarDays.clear();
+  if (settings.zone === 'device') formatter = clockFormatter();
   tick();
   render();
   if (seconds() - weatherAt >= 900 || weatherDay !== hkToday()) loadWeather();
@@ -1080,6 +1231,7 @@ window.addEventListener('online', () => {
 window.addEventListener('offline', render);
 window.addEventListener('storage', (e) => {
   if (e.key === 'still.settings') {
+    temporaryMode = null;
     settings = get('settings', settings);
     applySettings();
   }

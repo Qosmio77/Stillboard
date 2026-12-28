@@ -16,6 +16,12 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open [localhost](http://127.0.0.1:8080/). Tap the clock for a full-screen view, choose 日常 for daily tasks or 自訂 to arrange cards. Use the share button on a **public HTTPS deployment** to send its address to another device. A localhost address works only on the device running the server.
 
+## Automatic night mode
+
+On first use, Stillboard switches to night mode at sunset and back to day mode at sunrise in the device's time zone. Open **設定 → 日夜模式** to see today's times, follow the main clock's city instead, use fixed hours, or keep day or night mode on. In either solar mode, tap the sun or moon to override it temporarily. Tap again or wait for the next sunrise or sunset to resume automatic switching.
+
+Hong Kong uses today's Observatory times when available. Elsewhere, or without current data, SunCalc estimates the times offline using a representative city for the time zone. No GPS access is needed. Times can differ across a large time zone. If only a UTC offset is available, the estimate uses the equator at the corresponding longitude.
+
 ## What runs where
 
 - The clock, calendar, focus timer and manual AI usage log run in the browser. No account credentials or API keys are required. Usage figures are entered by hand.

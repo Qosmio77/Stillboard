@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import which
 import os
 from playwright.sync_api import sync_playwright
+from daylight import check_daylight
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -37,5 +38,6 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#clock').textContent !== '--:--'")
         assert not errors, errors
         ctx.close()
+    check_daylight(browser, base)
     browser.close()
 server.shutdown()

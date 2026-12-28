@@ -1,3 +1,9 @@
+# v1.1.0 — Automatic night mode
+
+- Switch to night mode at sunset and back to day mode at sunrise. Choose the device's time zone or the main clock's city in display settings.
+- Show today's sunrise and sunset. Use Hong Kong Observatory data when available and local estimates when offline.
+- Keep manual day and night modes and the fixed 23:00–07:00 schedule. In solar modes, the toolbar button now changes the theme temporarily.
+
 # v1.0.0 — Standalone Stillboard
 
 - Extracted the Hong Kong desktop dashboard from BookingYou with the original sequence of changes preserved.

@@ -1,6 +1,6 @@
 'use strict';
 // Only this app's static files are cacheable. Never intercept API, account or external traffic.
-const version='stillboard-static-1.0.0';
+const version='stillboard-static-1.1.0-63022024a2';
 const urls=[
   "index.html",
   "styles.css?v=1.0.0",
@@ -17,12 +17,13 @@ const urls=[
   "hk-live.css?v=4701c0ba65",
   "designer.css?v=bc04328ea0",
   "liquid.css?v=866c8adc33",
-  "app.js?v=1.0.0",
+  "lib/suncalc.js?v=bf012f22c3",
+  "lib/zone-locations.js?v=b62a4185c4",
+  "app.js?v=63022024a2",
   "calendar.js?v=e5ba7ba01a",
   "news.js?v=3148b70e7b",
   "lib/qrcode.js?v=18ae399f81",
   "lib/lunar.js?v=2b4bc19872",
-  "lib/suncalc.js?v=bf012f22c3",
   "studio.js?v=0aee7e2d0a",
   "modules.js?v=964712c7da",
   "life.js?v=c0a81631c4",
