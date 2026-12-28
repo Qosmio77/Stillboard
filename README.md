@@ -22,7 +22,7 @@ Tap **天氣鐘** on the clock card or append `#weather-clock` to the display UR
 
 The default **維港一日** background cycles through nine Hong Kong photographs from dawn to night. Timing follows sunrise and sunset in the primary clock's region, independently of the interface's night mode. The photos are available offline after the first successful cache. Pick a single photo in the palette to keep it on screen, or choose **維港一日** to resume automatic changes.
 
-Tap **Aa** to preview six numeral styles directly on the clock. **套用** saves the selection on this device for the weather clock, dashboard and clock-only view. Close the picker or press Escape to cancel. All styles are also in **主題與字體** and work offline once cached.
+The clock shows hours and minutes in the original **簡約** (Manrope) typeface by default. Tap **Aa** to preview six numeral styles directly on the clock. **套用** saves the selection on this device for the weather clock, dashboard and clock-only view. Close the picker or press Escape to cancel. All styles are also in **主題與字體** and work offline once cached.
 
 ## Automatic night mode
 

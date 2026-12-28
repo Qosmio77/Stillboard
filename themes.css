@@ -89,10 +89,6 @@ body .clock:before,
 .skins i {
   background: var(--scene) 75% 21% / cover no-repeat;
 }
-body .seconds {
-  color: inherit;
-  opacity: 0.78;
-}
 body .date em {
   background: currentColor;
   opacity: 0.4;
@@ -268,8 +264,8 @@ body.clock-only .clock {
 .clock-only .digits time {
   font-size: calc(min(17.2vw, 31vh) * var(--clock-scale));
 }
-.clock-only .seconds {
-  font-size: 4.4vw;
+.clock-only #ap {
+  font-size: max(14px, 2.3vw);
 }
 body.clock-only .date,
 .clock-only .place,
@@ -407,8 +403,8 @@ body.clock-only .date,
   .clock-only .digits time {
     font-size: calc(25vw * var(--clock-scale));
   }
-  .clock-only .seconds {
-    font-size: 6vw;
+  .clock-only #ap {
+    font-size: max(14px, 3.1vw);
   }
   body.clock-only .date,
   .clock-only .place,
@@ -1047,7 +1043,7 @@ body[data-photo] .place,
 .skins i {
   font-style: normal;
 }
-body[data-photo] .seconds,
+body[data-photo] #ap,
 body[data-photo] .place small {
   color: inherit;
   opacity: 0.94;

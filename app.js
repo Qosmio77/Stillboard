@@ -43,16 +43,16 @@ function save(name, value) {
     return false;
   }
 }
+const defaultTypeface = 'modern'; // Original Manrope numerals.
 let settings = {
   skin: 'harbour',
   size: 'regular',
-  typeface: 'modern',
+  typeface: defaultTypeface,
   secondZone: 'off',
   layout: 'board',
   city: 'hk',
   zone: 'hk',
   h12: false,
-  seconds: true,
   theme: 'local',
   remaining: false,
   weatherPicture: 'auto',
@@ -203,7 +203,7 @@ const typefaces = {
 };
 const clockDigits = $('clock').parentElement;
 function setClockFont(value) {
-  clockDigits.dataset.typeface = Object.hasOwnProperty.call(typefaces, value) ? value : 'modern';
+  clockDigits.dataset.typeface = Object.hasOwnProperty.call(typefaces, value) ? value : defaultTypeface;
 }
 const fontChoices =
   '<div class="clock-fonts" role="group" aria-label="時鐘字體">' +
@@ -464,7 +464,6 @@ function clockFormatter(timeZone) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   });
 }
 function clockParts(format, now) {
@@ -480,22 +479,11 @@ function applySettings() {
   applyCardSizes(settings);
   document.body.classList.toggle('plain-weather', settings.weatherPicture === 'off');
   appearance(settings.skin, settings.size);
-  secondFormatter = cities[settings.secondZone]
-    ? new Intl.DateTimeFormat('en-GB', {
-        timeZone: cities[settings.secondZone][3],
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hourCycle: 'h23',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : null;
+  secondFormatter = cities[settings.secondZone] ? clockFormatter(cities[settings.secondZone][3]) : null;
   $('world').hidden = !secondFormatter;
   $('zone').textContent = name;
   $('zone-short').textContent = short;
   $('kind').textContent = settings.remaining ? '剩餘' : '已用';
-  $('seconds').hidden = !settings.seconds;
   tick();
 }
 // Use the device's time zone without requesting or transmitting its GPS position.
@@ -627,7 +615,6 @@ function tick() {
         { duration: 420 },
       );
   }
-  $('seconds').textContent = two(t.second);
   $('ap').textContent = settings.h12 ? (t.hour < 12 ? 'AM' : 'PM') : '';
   $('date').textContent = t.year + '年' + t.month + '月' + t.day + '日';
   $('weekday').textContent = '星期' + '日一二三四五六'[new Date(t.year, t.month - 1, t.day).getDay()];
@@ -806,7 +793,6 @@ $('settings').onclick = () => {
       select('choose-second', '第二時區', { off: '關閉', ...names }, settings.secondZone) +
       select('choose-layout', '顯示模式', { board: '資訊板', clock: '純時鐘', weather: '全頁天氣鐘' }, settings.layout) +
       select('choose-hour', '時間格式', { 24: '24 小時', 12: '12 小時' }, settings.h12 ? 12 : 24) +
-      select('choose-sec', '秒數', { show: '顯示', hide: '隱藏' }, settings.seconds ? 'show' : 'hide') +
       select('choose-clock-card', '時鐘卡片大小', cardOptions, settings.clockCard || 'regular') +
       select('choose-weather-card', '天氣卡片大小', cardOptions, settings.weatherCard || 'regular') +
       '</div>' +
@@ -860,7 +846,6 @@ $('settings').onclick = () => {
       city: $('choose-city').value,
       zone: $('choose-zone').value,
       h12: $('choose-hour').value === '12',
-      seconds: $('choose-sec').value === 'show',
       theme: $('choose-theme').value,
       weatherPicture: $('choose-weather-picture').value,
       clockCard: $('choose-clock-card').value,

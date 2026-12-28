@@ -44,7 +44,37 @@ def check_photo_times(browser, base):
     print('Timed photos passed: all nine scenes, automatic changes, resume and fixed photos.')
 
 
+def check_minute_display(browser, base):
+    page, errors = solar_page(browser, base, 'Asia/Hong_Kong', '2026-12-18T11:59:59+08:00')
+    digits = page.locator('.digits')
+    expect(digits).to_have_text('11:59')
+    expect(digits).to_have_attribute('data-typeface', 'modern')
+    expect(page.locator('#clock')).to_have_css('font-family', re.compile('^Manrope'))
+    expect(page.locator('#ap')).to_be_hidden()
+    page.get_by_role('button', name='切換純時鐘模式').click()
+    expect(digits).to_have_text('11:59')
+    # Old installations saved seconds by default, including when no font was selected.
+    page.evaluate("""localStorage.setItem('still.settings', JSON.stringify({seconds:true,layout:'weather'}))""")
+    page.reload()
+    expect(digits).to_have_text('11:59')
+    expect(digits).to_have_attribute('data-typeface', 'modern')
+    page.get_by_role('button', name='設定', exact=True).click()
+    expect(page.get_by_role('combobox', name='秒數')).to_have_count(0)
+    page.get_by_role('combobox', name='時間格式').select_option('12')
+    page.get_by_role('button', name='儲存設定').click()
+    expect(digits).to_have_text(re.compile(r'^\s*11:59\s*AM\s*$'))
+    page.clock.set_fixed_time('2026-12-18T12:00:00+08:00')
+    expect(digits).to_have_text(re.compile(r'^\s*12:00\s*PM\s*$'))
+    page.set_viewport_size(dict(width=320, height=568))
+    expect(digits).to_be_in_viewport(ratio=0.99)
+    expect(page.locator('#ap')).to_be_visible()
+    assert not errors, errors
+    page.context.close()
+    print('Minute display passed across all modes, saved settings, 12-hour noon and 24-hour display.')
+
+
 def check_weather_clock(browser, base):
+    check_minute_display(browser, base)
     check_photo_times(browser, base)
     ctx = browser.new_context(timezone_id='Asia/Hong_Kong', locale='zh-HK', service_workers='block')
     report = {
@@ -146,14 +176,15 @@ def check_clock_fonts(page):
 
     def assert_font(family):
         page.evaluate('document.fonts.ready')
-        for selector in ['#clock', '#seconds']:
-            expect(page.locator(selector)).to_have_css('font-family', re.compile(re.escape(family)))
+        expect(page.locator('#clock')).to_have_css('font-family', re.compile(re.escape(family)))
         assert page.evaluate('family => [...document.fonts].some(f => f.family === family && f.status === "loaded")', family)
 
     quick = button('時鐘字體')
     quick.click()
     choices = page.get_by_role('group', name='時鐘字體')
     expect(choices.get_by_role('button')).to_have_count(6)
+    expect(button('簡約')).to_have_attribute('aria-pressed', 'true')
+    assert_font('Manrope')
     for label, family in [
         ('簡約', 'Manrope'), ('圓體', 'Nunito'), ('典雅', 'Bodoni Moda'),
         ('競速', 'Barlow Condensed'), ('電子鐘', 'DSEG7 Classic'), ('像素', 'VT323'),

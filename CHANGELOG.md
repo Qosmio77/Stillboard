@@ -1,3 +1,8 @@
+# v1.2.1 — Hours and minutes
+
+- Show hours and minutes on the dashboard, weather clock and clock-only view. Keep AM and PM in 12-hour mode and seconds on countdown timers.
+- Keep the original Manrope numerals as the default and respect saved font choices.
+
 # v1.2.0 — Full-page weather clock
 
 - Open `#weather-clock` for a large clock, date and Hong Kong Observatory weather. Readings refresh every five minutes and show the last saved report when offline.

@@ -1,13 +1,13 @@
 'use strict';
 // Only this app's static files are cacheable. Never intercept API, account or external traffic.
-const version='stillboard-static-1238939c98f1f8';
+const version='stillboard-static-49da305750b4b3';
 const urls=[
   "index.html",
-  "styles.css?v=1.0.0",
-  "themes.css?v=270651d48a",
+  "styles.css?v=b37f7698e0",
+  "themes.css?v=9487d2b52d",
   "calendar.css?v=20261213a",
   "pace.css",
-  "modules.css?v=20261213a",
+  "modules.css?v=1c47ffdf14",
   "hk-weather.js",
   "scenes.css?v=20261213a",
   "news.css?v=20261213b",
@@ -17,11 +17,11 @@ const urls=[
   "hk-live.css?v=4701c0ba65",
   "designer.css?v=bc04328ea0",
   "liquid.css?v=866c8adc33",
-  "weather-clock.css?v=11a11c0e97",
-  "clock-fonts.css?v=0889f97069",
+  "weather-clock.css?v=a7c450df48",
+  "clock-fonts.css?v=d9723ca831",
   "lib/suncalc.js?v=bf012f22c3",
   "lib/zone-locations.js?v=b62a4185c4",
-  "app.js?v=41e01221a3",
+  "app.js?v=cae73c027c",
   "calendar.js?v=e5ba7ba01a",
   "news.js?v=3148b70e7b",
   "lib/qrcode.js?v=18ae399f81",

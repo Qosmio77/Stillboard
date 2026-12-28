@@ -228,21 +228,16 @@ main {
   font-weight: 640;
   margin-left: -0.046em;
 }
-.seconds {
-  display: flex;
-  flex-direction: column;
-  align-self: flex-end;
-  font-size: calc(2vw * var(--detail-scale));
-  font-size: calc(4cqw * var(--detail-scale));
+#ap {
+  font-size: max(12px, 1.1vw * var(--detail-scale));
+  font-size: max(12px, 2.1cqw * var(--detail-scale));
   line-height: 1.15;
-  gap: 0.15em;
-  margin-bottom: 0.43em;
   font-weight: 600;
-  color: #366455;
-}
-.seconds small {
-  font-size: 0.52em;
   letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+#ap:empty {
+  display: none;
 }
 .date {
   gap: 0.82em;
@@ -597,9 +592,6 @@ footer button:hover {
   background: linear-gradient(105deg, #05261f90, transparent 78%);
   z-index: -1;
 }
-.night .seconds {
-  color: #aad9c1;
-}
 .night .date em {
   background: currentColor;
 }
@@ -882,9 +874,6 @@ input::-webkit-date-and-time-value {
   }
   .digits time {
     font-size: calc(15.9vw * var(--clock-scale));
-  }
-  .seconds {
-    font-size: calc(3.7vw * var(--detail-scale));
   }
   .place {
     font-size: calc(clamp(12px, 3.1vw, 22px) * var(--detail-scale));
@@ -1198,9 +1187,6 @@ input::-webkit-date-and-time-value {
   }
   .digits time {
     font-size: calc(min(8.7vw, 17.5vh) * var(--clock-scale));
-  }
-  .seconds {
-    font-size: calc(2vw * var(--detail-scale));
   }
   .digits {
     gap: 6px;

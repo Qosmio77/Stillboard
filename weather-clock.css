@@ -174,33 +174,14 @@ body.weather-clock.night #shell {
   background: var(--dial);
   box-shadow: 0 0.29em var(--dial);
 }
-.weather-clock #shell .seconds {
+.weather-clock #shell #ap {
   color: var(--dial-detail);
   opacity: 1;
-  align-self: baseline;
-  font-size: calc(var(--time-size) * 0.19);
+  align-self: center;
+  font-size: calc(var(--time-size) * 0.1);
   font-weight: 450;
-  letter-spacing: -0.025em;
   margin: 0;
   line-height: 1;
-  display: inline-grid;
-  position: relative;
-}
-.weather-clock #seconds {
-  width: 1.27em;
-}
-.weather-clock #shell .seconds:has(#seconds[hidden]) {
-  align-self: center;
-}
-.weather-clock #shell .seconds:has(#ap:empty + #seconds[hidden]) {
-  display: none;
-}
-.weather-clock #shell #ap {
-  position: absolute;
-  bottom: 110%;
-}
-.weather-clock #shell #ap:has(+ [hidden]) {
-  position: static;
 }
 .weather-clock #shell .place,
 .weather-clock #shell #world {

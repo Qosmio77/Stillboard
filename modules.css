@@ -590,8 +590,8 @@
   .overview:not(.clock-only) .digits time {
     font-size: calc(min(7vw, 11.75vh) * var(--clock-scale));
   }
-  .overview:not(.clock-only) .seconds {
-    font-size: calc(3.3vh * var(--detail-scale));
+  .overview:not(.clock-only) #ap {
+    font-size: max(12px, 1.7vh * var(--detail-scale));
   }
   .overview:not(.clock-only) .date {
     margin-top: 0.5vh;

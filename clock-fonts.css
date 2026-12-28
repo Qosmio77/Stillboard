@@ -69,7 +69,7 @@
   --face: VT323;
   --tracking: 0;
 }
-#shell .digits:not([data-typeface='modern']) :is(#clock, #seconds),
+#shell .digits:not([data-typeface='modern']) #clock,
 .font-sample {
   font-family: var(--face, Manrope), sans-serif;
   font-style: var(--face-style, normal);
