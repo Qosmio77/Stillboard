@@ -15,4 +15,6 @@ python3 tests/smoke.py
 
 The browser test serves a subdirectory, blocks external requests and checks desktop and mobile clocks, QR rendering, address redaction and offline reload. Set CAPTURE=1 to refresh screenshots. For live cards, separately verify success and failure states against permitted endpoints. Update sw.js cache version and asset URLs in both index.html and sw.js when changing cached files.
 
+After editing `sw.js`, set `data-sw-version` on the controls script in `index.html` to the first ten hexadecimal characters of the worker's SHA-256. This makes the new worker available even while the CDN caches the previous version.
+
 Submit a pull request describing the user benefit, trade-offs and checks performed. Include screenshots for visual changes. Contributions must be yours to share under the project licence. Report security issues privately to the maintainer before publishing details.

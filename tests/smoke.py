@@ -33,6 +33,8 @@ with sync_playwright() as p:
         assert page.locator('#address').inner_text()==base
         assert page.locator('#qr svg').count()==1
         page.wait_for_function('!!navigator.serviceWorker.controller',timeout=10000)
+        revision = page.locator('script[data-sw-version]').get_attribute('data-sw-version')
+        assert revision and page.evaluate('navigator.serviceWorker.controller.scriptURL') == base+'sw.js?v='+revision
         ctx.set_offline(True)
         page.reload(timeout=10000)
         page.wait_for_function("document.querySelector('#clock').textContent !== '--:--'")

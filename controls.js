@@ -136,8 +136,11 @@
   let offline = '呢個瀏覽器或連線未支援離線重開，已讀取嘅資料仍可在現有頁面查看。';
   if ('serviceWorker' in navigator && window.isSecureContext) {
     offline = '正在準備離線檔案…';
+    // Keep the existing registration scope, but bypass a stale CDN copy of the worker on releases.
+    const revision = document.currentScript?.dataset.swVersion;
+    const worker = revision ? './sw.js?v=' + encodeURIComponent(revision) : './sw.js';
     navigator.serviceWorker
-      .register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .register(worker, { scope: './', updateViaCache: 'none' })
       .then(() => navigator.serviceWorker.ready)
       .then(() => {
         offline = '已準備離線重開。斷線時天氣及新聞會標示上次記錄，交通等即時服務需要連線。';
