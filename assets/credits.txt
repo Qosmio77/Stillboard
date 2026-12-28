@@ -165,6 +165,36 @@ SOFTWARE.
 Stillboard 時鐘實景照片
 使用來源提供的 1920 像素 JPEG。前端按畫面比例裁切顯示並疊加漸層。
 
+破曉 · dawn-photo.jpg
+Simon Zhu / Unsplash
+https://unsplash.com/photos/aerial-photography-of-city-buildings-4hluhoRJokI
+https://unsplash.com/license
+
+日出 · sunrise-photo.jpg
+Luc L / Unsplash
+https://unsplash.com/photos/sunrise-over-the-ocean-with-mountains-in-foreground--gS_bKVh9sY
+https://unsplash.com/license
+
+正午 · midday-photo.jpg
+Maximus Beaumont / Unsplash
+https://unsplash.com/photos/city-skyline-with-tall-buildings-and-a-harbor-cxAkYeY-LN8
+https://unsplash.com/license
+
+午後 · afternoon-photo.jpg
+I P / Unsplash
+https://unsplash.com/photos/modern-cityscape-across-a-wide-blue-ocean-B1T0D56Zq9w
+https://unsplash.com/license
+
+日落 · sundown-photo.jpg
+Christoph Burgdorfer / Unsplash
+https://unsplash.com/photos/city-skyline-across-body-of-water-during-sunset-YIL29ltf_Yg
+https://unsplash.com/license
+
+暮色 · dusk-photo.jpg
+Cai Fang / Unsplash
+https://unsplash.com/photos/hong-kong-skyline-at-night-UOW2NnTo8Zo
+https://unsplash.com/license
+
 維港日光 · harbour-photo.jpg
 Cai Fang / Unsplash
 https://unsplash.com/photos/hong-kong-skyline-across-victoria-harbour-jGwbrrfXJL0

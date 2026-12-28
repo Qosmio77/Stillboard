@@ -1,0 +1,227 @@
+/* Match Manrope's figure height and baseline without altering the rest of the UI. */
+@font-face {
+  font-family: Nunito;
+  src: url('assets/fonts/nunito-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 104%;
+  descent-override: 29%;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('assets/fonts/bodoni-moda-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 97.5%;
+  ascent-override: 109%;
+  descent-override: 30%;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('assets/fonts/barlow-condensed-700-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 103.5%;
+  ascent-override: 103%;
+  descent-override: 29%;
+}
+@font-face {
+  font-family: 'DSEG7 Classic';
+  src: url('assets/fonts/dseg7-classic.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 75%;
+}
+@font-face {
+  font-family: VT323;
+  src: url('assets/fonts/vt323-400.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 134%;
+  ascent-override: 78%;
+  descent-override: 20%;
+}
+
+[data-typeface='modern'] {
+  --face-weight: 465;
+}
+[data-typeface='round'] {
+  --face: Nunito;
+  --face-weight: 900;
+  --tracking: 0.01em;
+}
+[data-typeface='serif'] {
+  --face: 'Bodoni Moda';
+  --face-weight: 500;
+  --tracking: -0.022em;
+}
+[data-typeface='sport'] {
+  --face: 'Barlow Condensed';
+  --face-style: italic;
+  --face-weight: 700;
+  --tracking: -0.018em;
+}
+[data-typeface='digital'] {
+  --face: 'DSEG7 Classic';
+  --tracking: 0.005em;
+}
+[data-typeface='pixel'] {
+  --face: VT323;
+  --tracking: 0;
+}
+#shell .digits:not([data-typeface='modern']) :is(#clock, #seconds),
+.font-sample {
+  font-family: var(--face, Manrope), sans-serif;
+  font-style: var(--face-style, normal);
+  font-weight: var(--face-weight, 400);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-synthesis: none;
+  letter-spacing: var(--tracking, -0.055em);
+}
+.weather-clock .digits:is([data-typeface='pixel'], [data-typeface='digital']) #clock span::after {
+  border-radius: 0;
+}
+.weather-clock .digits[data-typeface='sport'] #clock span::after {
+  transform: translateX(-50%) skewX(-9deg);
+  border-radius: 0;
+}
+body:not(.weather-clock) #clock-font {
+  display: none;
+}
+#clock-font {
+  font: 600 19px/1 Manrope, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+/* Both the appearance panel and the quick picker use these same live font samples. */
+.clock-fonts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.dialog .clock-fonts button:not(#close) {
+  position: relative;
+  flex-direction: column;
+  padding: 10px 2px 8px;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.font-sample {
+  font-size: clamp(23px, 7.5vw, 30px);
+  line-height: 1.05;
+}
+.clock-fonts .icon {
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+  visibility: hidden;
+}
+.clock-fonts [aria-pressed='true'] .icon {
+  visibility: visible;
+}
+.weather-clock.showing:has([data-panel='clock-font']) #clock-weather {
+  visibility: hidden;
+}
+#overlay[data-panel='clock-font'] {
+  align-items: end;
+  padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent 42%, #03111dac);
+}
+[data-panel='clock-font'] .dialog {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 0 14px 14px;
+}
+[data-panel='clock-font'] .dialog-head {
+  height: 58px;
+  justify-content: center;
+  background: transparent;
+  padding: 0;
+}
+[data-panel='clock-font'] #panel-title {
+  font-size: 17px;
+}
+[data-panel='clock-font'] #close {
+  position: absolute;
+  left: -6px;
+}
+#overlay .dialog #keep-font {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 14px;
+  width: auto;
+  padding: 0 14px;
+  min-height: 42px;
+  font-size: 15px;
+}
+[data-panel='clock-font'] .clock-fonts {
+  margin: 0;
+}
+@media (min-width: 720px), (orientation: landscape) and (min-width: 470px) {
+  [data-panel='clock-font'] .dialog {
+    width: min(800px, 100%);
+  }
+  [data-panel='clock-font'] .clock-fonts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  [data-panel='clock-font'] .font-sample {
+    font-size: min(4.1vw, 32px);
+  }
+}
+@media (max-height: 450px) {
+  #overlay[data-panel='clock-font'] {
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  [data-panel='clock-font'] .dialog {
+    padding: 0 8px 8px;
+  }
+  [data-panel='clock-font'] .dialog-head {
+    height: 44px;
+  }
+  #overlay .dialog #keep-font {
+    top: 1px;
+    right: 8px;
+  }
+  [data-panel='clock-font'] .clock-fonts {
+    gap: 4px;
+  }
+  [data-panel='clock-font'] .dialog .clock-fonts button:not(#close) {
+    padding-block: 5px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  [data-panel='clock-font'] .clock-fonts .icon {
+    bottom: 6px;
+    right: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .clock-fonts .icon {
+    right: 3px;
+  }
+}
+/* Leave space for the extra toolbar button beside the date in short landscape views. */
+@media (orientation: landscape) and (min-width: 541px) and (max-width: 640px) {
+  .weather-clock #shell .date {
+    transform: translateX(-40px);
+  }
+}
+/* Short, single-column boards need room for the city above the numbers. */
+@media (orientation: landscape) and (max-width: 559px) and (max-height: 540px) {
+  body:not(.clock-only) .clock .clock-body {
+    top: 51%;
+  }
+  body:not(.clock-only) .clock .digits time {
+    font-size: min(calc(15.9vw * var(--clock-scale)), 16vh);
+  }
+  body:not(.clock-only) .clock .date {
+    margin-top: 1vh;
+  }
+}

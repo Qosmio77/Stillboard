@@ -74,6 +74,8 @@ def check_local_and_clock(browser, base):
     # The device is in British Summer Time, while the primary clock reads 01:00 tomorrow in HK.
     page, errors = solar_page(browser, base, 'Europe/London', '2026-06-21T17:00:00Z')
     expect_night(page, False)
+    # The photo follows the visible Hong Kong clock even when the interface follows London.
+    expect(page.locator('#clock-photo')).to_have_attribute('src', 'assets/twilight-photo.jpg')
     settings = page.get_by_role('button', name='設定', exact=True)
     mode = page.get_by_role('combobox', name='日夜模式')
     save = page.get_by_role('button', name='儲存設定')
@@ -91,11 +93,13 @@ def check_local_and_clock(browser, base):
     expect(page.get_by_text(re.compile('紐約今日.*日落 20:'))).to_be_visible()
     save.click()
     expect_night(page, False)
+    expect(page.locator('#clock-photo')).to_have_attribute('src', 'assets/midday-photo.jpg')
     settings.click()
     mode.select_option('night')
     save.click()
     page.reload()
     expect_night(page, True)
+    expect(page.locator('#clock-photo')).to_have_attribute('src', 'assets/midday-photo.jpg')
     settings.click()
     mode.select_option('fixed')
     save.click()

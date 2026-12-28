@@ -3,6 +3,7 @@
   const B = Stillboard,
     privateMode = B.private;
   const buttons = {
+    weather: ['cloud', '全頁天氣鐘', '實景相片及即時天氣'],
     auto: ['layout-dashboard', '自動排列', '按畫面大小分頁'],
     library: ['layout-grid-add', '卡片庫', '加入及排列卡片'],
     schedule: ['clock', '智能情景', '自動切換版面'],
@@ -29,6 +30,7 @@
     ai: 'AI 用量',
     daily: '日常',
     clock: '純時鐘',
+    weather: '全頁天氣鐘',
     frame: '全屏相架',
     board: '返回資訊板',
   };
@@ -39,9 +41,9 @@
       return;
     }
     if (B.frame.active()) B.frame.stop();
-    if (mode === 'clock') {
+    if (mode === 'clock' || mode === 'weather') {
       B.designer.close();
-      chooseLayout('clock');
+      chooseLayout(mode);
       return;
     }
     chooseLayout('board');
@@ -191,6 +193,10 @@
     } else wall.auto(true);
   };
   const actions = {
+    weather: () => {
+      B.close();
+      $('weather-clock-open').click();
+    },
     auto: B.startAuto,
     library: () => B.designer.library(),
     schedule,

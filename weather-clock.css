@@ -1,0 +1,365 @@
+/* The photo clock shares the board's time, night mode and selected photograph. */
+#clock-weather,
+#clock-toggle span,
+.clock-only #weather-clock-open {
+  display: none;
+}
+#weather-clock-open {
+  position: absolute;
+  z-index: 3;
+  right: 4%;
+  bottom: 7%;
+  min-height: 36px;
+  gap: 6px;
+  padding: 0 13px;
+  color: #fff;
+  background: #081821a8;
+  border: 1px solid #ffffff45;
+  backdrop-filter: blur(12px);
+  font-size: clamp(13px, 2.1cqw, 17px);
+  font-weight: 550;
+}
+#weather-clock-open:hover {
+  background: #081821db;
+}
+body.weather-clock #shell {
+  --clock-edge: clamp(12px, 2.5vmin, 44px);
+  --rail: max(var(--clock-edge), env(safe-area-inset-top));
+  --photo-ink: #fff;
+  --photo-sub: #eef5fd;
+  --shade-top: #03142499;
+  --shade-sky: #00122066;
+  --shade-bottom: #03111dc4;
+  --dial: var(--photo-ink);
+  --dial-detail: var(--photo-sub);
+  --dial-shadow: 0 2px 14px #00111f4d;
+  filter: none;
+}
+body.weather-clock:not(.night):is(
+  [data-clock-scene='sunrise'],
+  [data-clock-scene='harbour'],
+  [data-clock-scene='midday'],
+  [data-clock-scene='afternoon'],
+  [data-clock-scene='sundown']
+) #shell {
+  --shade-top: #c2e6ff59;
+  --shade-sky: #e6f4ff86;
+  --dial: #102b3e;
+  --dial-detail: #203c52;
+  --dial-shadow: 0 2px 12px #ffffff47;
+}
+body.weather-clock:not(.night)[data-clock-scene='sunrise'] #shell {
+  --shade-top: #ffeed86b;
+  --shade-sky: #ffebcc85;
+  --dial: #382a29;
+  --dial-detail: #463537;
+}
+body.weather-clock[data-clock-scene='dawn'] #shell {
+  --shade-top: #06132fc4;
+  --shade-sky: #130f3399;
+}
+body.weather-clock[data-clock-scene='golden'] #shell {
+  --shade-top: #1a2937ac;
+  --shade-sky: #22192594;
+}
+body.weather-clock.night #shell {
+  --photo-ink: #f0f5fb;
+  --photo-sub: #c0cfdd;
+  --shade-top: #000c1d91;
+  --shade-sky: #00122091;
+  --shade-bottom: #000815e6;
+}
+.weather-clock #shell main,
+.weather-clock #shell .hero,
+.weather-clock #shell .clock {
+  min-height: 0;
+  grid-template-rows: 1fr;
+}
+.weather-clock #shell .clock {
+  height: 100vh;
+  height: 100dvh;
+  color: var(--photo-ink);
+  background: #102638;
+  text-shadow: 0 2px 16px #00111fa6;
+}
+.weather-clock #shell .clock-landscape {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: -2;
+  filter: none;
+}
+.night.weather-clock #shell .clock-landscape {
+  filter: brightness(0.79);
+}
+.weather-clock #shell .clock-landscape::before,
+.weather-clock #shell .clock::after {
+  content: none;
+}
+.weather-clock #shell #clock-photo {
+  width: 100%;
+  object-position: var(--position, center);
+  mask-image: none;
+}
+.weather-clock #shell .clock::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  --dial-edge: min(52%, calc(13% + 46vw));
+  background: linear-gradient(to bottom, var(--shade-top), var(--shade-sky) var(--dial-edge),
+    transparent calc(var(--dial-edge) + 12%), transparent 59%, #00102070 74%, var(--shade-bottom));
+  filter: none;
+  animation: none;
+  opacity: 1;
+}
+.weather-clock #shell .clock-body {
+  --time-size: min(54vw, 52vh);
+  --time-size: min(54vw, 52dvh);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  color: var(--dial);
+  text-shadow: var(--dial-shadow);
+}
+.weather-clock #shell .date {
+  font-size: clamp(16px, min(3vw, 3.1vh), 54px);
+  letter-spacing: 0.07em;
+  font-weight: 520;
+  gap: 0.75em;
+  margin: 0;
+  color: var(--dial-detail);
+}
+.weather-clock #shell .date em {
+  background: currentColor;
+  opacity: 0.56;
+}
+.weather-clock #shell .digits {
+  width: max-content;
+  transform: scaleX(var(--clock-fit, 1));
+  gap: calc(var(--time-size) * 0.065);
+  align-items: baseline;
+  line-height: 1;
+  margin-top: calc(var(--time-size) * -0.08);
+}
+.weather-clock #shell #clock {
+  font-size: var(--time-size);
+  letter-spacing: -0.055em;
+  font-weight: 465;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.weather-clock #clock span {
+  display: inline-block;
+  position: relative;
+  width: 0.25em;
+  color: transparent;
+  text-shadow: none;
+}
+.weather-clock #clock span::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--tracking, -0.055em) / 2);
+  top: 32%;
+  width: 0.086em;
+  height: calc(0.086em * var(--clock-fit, 1));
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--dial);
+  box-shadow: 0 0.29em var(--dial);
+}
+.weather-clock #shell .seconds {
+  color: var(--dial-detail);
+  opacity: 1;
+  align-self: baseline;
+  font-size: calc(var(--time-size) * 0.19);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  margin: 0;
+  line-height: 1;
+  display: inline-grid;
+  position: relative;
+}
+.weather-clock #seconds {
+  width: 1.27em;
+}
+.weather-clock #shell .seconds:has(#seconds[hidden]) {
+  align-self: center;
+}
+.weather-clock #shell .seconds:has(#ap:empty + #seconds[hidden]) {
+  display: none;
+}
+.weather-clock #shell #ap {
+  position: absolute;
+  bottom: 110%;
+}
+.weather-clock #shell #ap:has(+ [hidden]) {
+  position: static;
+}
+.weather-clock #shell .place,
+.weather-clock #shell #world {
+  font-size: clamp(13px, 1.6vmin, 26px);
+  font-weight: 500;
+  color: var(--photo-sub);
+  inset: auto auto max(var(--clock-edge), env(safe-area-inset-bottom)) max(var(--clock-edge), env(safe-area-inset-left));
+  background: none;
+  padding: 0;
+}
+.weather-clock #shell #world {
+  left: auto;
+  right: max(var(--clock-edge), env(safe-area-inset-right));
+}
+
+/* Keep the skyline clear between the two readings. */
+.weather-clock #clock-weather {
+  position: absolute;
+  bottom: max(6%, env(safe-area-inset-bottom));
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(4px, 1.1vh, 20px);
+  font-size: clamp(18px, min(4.9vw, 3.6vh), 64px);
+}
+#clock-conditions {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  font-weight: 530;
+  letter-spacing: 0.04em;
+}
+#clock-conditions .sky {
+  width: 3.65em;
+  height: 3.65em;
+  margin: -0.48em 0 -0.48em -0.4em;
+  filter: drop-shadow(0 2px 6px #061d3099);
+}
+#clock-conditions strong {
+  font-size: 2.65em;
+  font-weight: 490;
+  letter-spacing: -0.06em;
+}
+#clock-conditions div {
+  padding-left: 0.85em;
+  margin-left: 0.85em;
+  border-left: 1px solid #ffffff66;
+}
+#clock-conditions small {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  color: var(--photo-sub);
+  font-size: 0.69em;
+  font-weight: 460;
+  letter-spacing: 0.02em;
+  margin-top: 0.54em;
+}
+#clock-refresh {
+  font-size: clamp(13px, 0.56em, 28px);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+  color: var(--photo-sub);
+  text-shadow: inherit;
+  padding-inline: 1em;
+}
+#clock-observation:not(:empty)::before {
+  content: '·';
+  margin-right: 8px;
+}
+#clock-refresh .icon {
+  width: 1em;
+}
+#clock-refresh[aria-busy] .icon {
+  animation: spin 1.4s linear infinite;
+}
+.weather-clock #shell header {
+  position: absolute;
+  inset: var(--rail) max(var(--clock-edge), env(safe-area-inset-right)) auto auto;
+  height: auto;
+}
+body.clock-only.weather-clock #shell header nav[aria-label] {
+  padding: 0;
+  gap: 2px;
+  background: none;
+  box-shadow: none;
+  border: none;
+  backdrop-filter: none;
+}
+.weather-clock #shell header nav button:not(#clock-font, #look, #full, #settings) {
+  display: none;
+}
+.weather-clock #shell #clock-toggle {
+  inset: var(--rail) auto auto max(var(--clock-edge), env(safe-area-inset-left));
+  width: auto;
+  height: auto;
+  padding-inline: 8px 14px;
+  font-size: 15px;
+}
+.weather-clock #shell #clock-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.weather-clock #shell :is(header nav button, #clock-toggle, #clock-refresh) {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--photo-sub);
+  background: transparent;
+}
+.weather-clock #shell :is(header nav button, #clock-toggle) {
+  color: var(--dial-detail);
+}
+.weather-clock #shell :is(header nav button, #clock-toggle, #clock-refresh):hover {
+  background: #06152359;
+}
+@media (orientation: portrait) {
+  .weather-clock #shell #clock-photo {
+    object-position: var(--portrait, 60% 50%);
+  }
+  .weather-clock[data-clock-scene='twilight'] #shell #clock-photo {
+    object-position: 57% center;
+  }
+  .weather-clock[data-clock-scene='harbour'] #shell #clock-photo {
+    object-position: 68% center;
+  }
+  .weather-clock #shell .clock-body {
+    top: max(8%, calc(var(--rail) + 52px));
+  }
+  .weather-clock #shell .date {
+    font-size: clamp(16px, 4vw, 32px);
+  }
+  .weather-clock #clock-weather {
+    bottom: max(10%, calc(env(safe-area-inset-bottom) + 40px));
+    font-size: clamp(20px, 6.2vw, 42px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .weather-clock #shell .clock-body {
+    top: 4%;
+    --time-size: min(46vw, 52vh);
+  }
+  .weather-clock #shell .digits {
+    margin-top: 0;
+  }
+  .weather-clock #clock-weather {
+    bottom: max(1%, env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .weather-clock #shell #clock-refresh {
+    min-height: 36px;
+  }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  .weather-clock #shell .clock-body {
+    top: calc(var(--rail) + 44px);
+    --time-size: min(46vw, 44vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clock-refresh[aria-busy] .icon { animation: none; }
+}

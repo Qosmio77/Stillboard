@@ -46,6 +46,7 @@ function save(name, value) {
 let settings = {
   skin: 'harbour',
   size: 'regular',
+  typeface: 'modern',
   secondZone: 'off',
   layout: 'board',
   city: 'hk',
@@ -63,8 +64,14 @@ let settings = {
 // An explicit empty string keeps an illustration or minimalist theme.
 const photos = {
   auto: ['維港一日', 'harbour'],
+  dawn: ['破曉燈火', 'twilight'],
+  sunrise: ['山際日出', 'harbour'],
   harbour: ['維港日光', 'harbour'],
+  midday: ['正午藍天', 'harbour'],
+  afternoon: ['午後海風', 'harbour'],
   golden: ['帆影金光', 'harbour'],
+  sundown: ['維港日落', 'sunset'],
+  dusk: ['灣仔暮色', 'twilight'],
   twilight: ['維港夜景', 'twilight'],
   sunset: ['海島日落', 'sunset'],
   fuji: ['富士倒影', 'fuji'],
@@ -96,6 +103,7 @@ function openPanel(type, title, body) {
 function closePanel() {
   if (currentPanel === 'card-size' || currentPanel === 'settings') applyCardSizes(settings);
   if (currentPanel === 'look') appearance(settings.skin, settings.size);
+  if (currentPanel === 'clock-font' || currentPanel === 'look') setClockFont(settings.typeface);
   currentPanel = '';
   $('overlay').hidden = true;
   document.body.classList.remove('showing');
@@ -140,11 +148,14 @@ let formatter,
 // The foreground uses the photograph's intrinsic dimensions, including in automatic mode.
 function syncClockPhoto() {
   const { photo, phase } = document.body.dataset;
-  const name = photo === 'auto' ? phase : photo;
+  const name = photo === 'auto' || (!photo && settings.layout === 'weather') ? phase : photo;
   if (!name || !Object.hasOwnProperty.call(photos, name) || name === 'auto') return;
   const path = 'assets/' + name + '-photo.jpg';
   const image = $('clock-photo');
-  if (image.getAttribute('src') !== path) image.src = path;
+  if (image.getAttribute('src') !== path) {
+    image.src = path;
+    document.body.dataset.clockScene = name;
+  }
 }
 const materials = { liquid: '液態玻璃', frost: '柔霧', solid: '實色' };
 const reduceTransparency = window.matchMedia(
@@ -182,6 +193,51 @@ function appearance(skin, size, photo = settings.photo, material = settings.mate
   document.documentElement.dataset.size = size;
   syncThemeColor();
 }
+const typefaces = {
+  modern: '簡約',
+  round: '圓體',
+  serif: '典雅',
+  sport: '競速',
+  digital: '電子鐘',
+  pixel: '像素',
+};
+const clockDigits = $('clock').parentElement;
+function setClockFont(value) {
+  clockDigits.dataset.typeface = Object.hasOwnProperty.call(typefaces, value) ? value : 'modern';
+}
+const fontChoices =
+  '<div class="clock-fonts" role="group" aria-label="時鐘字體">' +
+  Object.entries(typefaces)
+    .map(
+      ([key, label]) =>
+        '<button data-typeface="' + key + '"><span aria-hidden="true" class="font-sample">12:48</span>' +
+        '<span>' + label + '</span>' + icon('check') + '</button>',
+    )
+    .join('') +
+  '</div>';
+function bindClockFonts() {
+  const options = document.querySelectorAll('.clock-fonts button');
+  const select = (value) => {
+    setClockFont(value);
+    for (const button of options)
+      button.setAttribute('aria-pressed', String(button.dataset.typeface === clockDigits.dataset.typeface));
+  };
+  for (const button of options) button.onclick = () => select(button.dataset.typeface);
+  select(settings.typeface);
+}
+$('clock-font').onclick = () => {
+  openPanel(
+    'clock-font',
+    '時鐘字體',
+    fontChoices + '<button id="keep-font" class="primary">套用</button>',
+  );
+  bindClockFonts();
+  $('keep-font').onclick = () => {
+    settings.typeface = clockDigits.dataset.typeface;
+    save('settings', settings);
+    closePanel();
+  };
+};
 function syncThemeColor() {
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body)
     .getPropertyValue('--bg')
@@ -227,7 +283,9 @@ $('look').onclick = () => {
   openPanel(
     'look',
     '主題與字體',
-    '<div class="pick-title">卡片質感</div><div class="materials" role="group" aria-label="卡片質感">' +
+    '<div class="pick-title">時鐘字體</div>' +
+      fontChoices +
+      '<div class="pick-title">卡片質感</div><div class="materials" role="group" aria-label="卡片質感">' +
       choices('material', materials) +
       '</div><p id="material-note" hidden></p>' +
       '<div class="pick-title">文字大小</div><div class="sizes">' +
@@ -236,15 +294,16 @@ $('look').onclick = () => {
       '<div class="pick-title">時鐘背景</div>' +
       '<div class="scene-tabs" role="group" aria-label="背景類別">' +
       '<button id="show-photos">實景相片</button><button id="show-art">插畫及簡約</button></div>' +
+      '<p id="scene-tip">「維港一日」會跟主時鐘地區嘅日出、日落，自動切換九張香港實景。揀其他相片就會固定顯示。</p>' +
       '<div id="photo-grid" class="skins">' +
       choices('photo', photos) +
       '</div>' +
       '<div id="art-grid" class="skins">' +
       choices('skin', themes) +
       '</div>' +
-      '<p id="scene-tip">「維港一日」隨日夜自動切換日景、晨昏及夜景。</p>' +
       '<div class="buttons"><button id="undo">取消</button><button class="primary" id="keep">套用</button></div>',
   );
+  bindClockFonts();
   const showGroup = (showPhotos) => {
     $('photo-grid').hidden = !showPhotos;
     $('art-grid').hidden = showPhotos;
@@ -278,7 +337,7 @@ $('look').onclick = () => {
   );
   $('undo').onclick = closePanel;
   $('keep').onclick = () => {
-    Object.assign(settings, { size, skin, photo, material });
+    Object.assign(settings, { size, skin, photo, material, typeface: clockDigits.dataset.typeface });
     save('settings', settings);
     closePanel();
   };
@@ -350,18 +409,51 @@ $('card-sizes').onclick = () => {
   preview();
 };
 
+// Fit the full-height time to the available width without shrinking it vertically.
+const clockFit = new ResizeObserver(() => {
+  if (settings.layout !== 'weather' || !clockDigits.offsetWidth) return;
+  const scale = Math.min(1, clockDigits.parentElement.clientWidth / clockDigits.offsetWidth);
+  clockDigits.style.setProperty('--clock-fit', scale);
+});
+clockFit.observe(clockDigits);
+clockFit.observe(clockDigits.parentElement);
+
 function chooseLayout(layout) {
+  const enteringWeather = layout === 'weather' && !document.body.classList.contains('weather-clock');
   settings.layout = layout;
-  const only = layout === 'clock';
+  const weather = layout === 'weather';
+  const only = layout === 'clock' || weather;
+  if (!weather && location.hash === '#weather-clock')
+    history.replaceState(null, '', location.pathname + location.search);
   document.body.classList.toggle('clock-only', only);
+  document.body.classList.toggle('weather-clock', weather);
   $('clock-toggle').setAttribute('aria-pressed', String(only));
   $('clock-toggle').setAttribute('aria-label', only ? '返回資訊板' : '切換純時鐘模式');
+  $('clock-toggle').title = only ? '返回資訊板' : '切換純時鐘模式';
+  if (weather) syncClockPhoto();
+  if (enteringWeather && weatherId && weatherDue() && !$('weather-refresh').classList.contains('busy'))
+    loadWeather();
 }
-$('clock-toggle').onclick = () => {
-  chooseLayout(settings.layout === 'clock' ? 'board' : 'clock');
+$('weather-clock-open').onclick = () => {
+  chooseLayout('weather');
   save('settings', settings);
+  $('clock-toggle').focus({ preventScroll: true });
+};
+$('clock-toggle').onclick = () => {
+  const wasWeather = settings.layout === 'weather';
+  chooseLayout(settings.layout === 'board' ? 'clock' : 'board');
+  save('settings', settings);
+  if (wasWeather) $('weather-clock-open').focus({ preventScroll: true });
   if (settings.layout === 'clock') toast('再按一下時鐘，返回資訊板。');
 };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && settings.layout === 'weather' && !currentPanel && !document.fullscreenElement)
+    $('clock-toggle').click();
+}, true);
+window.addEventListener('hashchange', (e) => {
+  if (location.hash === '#weather-clock') chooseLayout('weather');
+  else if (new URL(e.oldURL).hash === '#weather-clock') chooseLayout('board');
+});
 
 function clockFormatter(timeZone) {
   return new Intl.DateTimeFormat('en-GB', {
@@ -383,6 +475,7 @@ function clockParts(format, now) {
 function applySettings() {
   const [name, , , timeZone, short] = cities[settings.zone] || ['本地時間', 0, 0, undefined, ''];
   formatter = clockFormatter(timeZone);
+  setClockFont(settings.typeface);
   chooseLayout(settings.layout);
   applyCardSizes(settings);
   document.body.classList.toggle('plain-weather', settings.weatherPicture === 'off');
@@ -477,21 +570,39 @@ function solarPeriod(solar, now) {
   const first = Math.min(solar.rise ?? Infinity, solar.set ?? Infinity);
   return Date.parse(solar.date) - (now < first ? 86400000 : 0);
 }
-function harbourPhase(hour, solar, now) {
-  if (solar) {
-    if (isNight(solar, now)) return 'twilight';
-    const golden = Math.abs(now - solar.rise) < 3600000 || Math.abs(now - solar.set) < 3600000;
-    return golden ? 'golden' : 'harbour';
+// On long summer days, sunset can fall on the other side of local midnight.
+function minutesBetween(start, end) {
+  if (start === undefined || end === undefined) return Infinity;
+  const ms = end - start;
+  return (ms < 0 ? ms + 86400000 : ms) / 60000;
+}
+function harbourPhase(solar, now) {
+  if (solar.polarNight !== undefined) return solar.polarNight ? 'twilight' : 'midday';
+  if (isNight(solar, now)) {
+    const toRise = minutesBetween(now, solar.rise);
+    const afterSet = minutesBetween(solar.set, now);
+    if (toRise <= 30 && toRise < afterSet) return 'dawn';
+    if (afterSet < 40) return 'dusk';
+    return 'twilight';
   }
-  if (hour < 5 || hour >= 19) return 'twilight';
-  if (hour < 7 || hour >= 17) return 'golden';
-  return 'harbour';
+  const afterRise = minutesBetween(solar.rise, now);
+  const toSet = minutesBetween(now, solar.set);
+  const daylight = afterRise + toSet;
+  // Shorten the warm-light periods on very short winter days.
+  if (afterRise < Math.min(60, daylight / 5)) return 'sunrise';
+  if (toSet <= Math.min(20, daylight / 12)) return 'sundown';
+  if (toSet <= Math.min(90, daylight / 5)) return 'golden';
+  if (!Number.isFinite(daylight)) return 'midday';
+  const progress = afterRise / daylight;
+  if (progress < 3 / 8) return 'harbour';
+  return progress < 5 / 8 ? 'midday' : 'afternoon';
 }
 function tick() {
   const now = new Date();
   const t = clockParts(formatter, now);
   const solar = themeSun(settings.theme, settings.zone, now);
-  const phase = harbourPhase(t.hour, solar, now);
+  // The photograph follows the time on the dial even when the UI has a fixed theme.
+  const phase = harbourPhase(solarDay(settings.zone, now), now);
   if (document.body.dataset.phase !== phase) {
     document.body.dataset.phase = phase;
     syncClockPhoto();
@@ -507,7 +618,9 @@ function tick() {
   }
   const clockText = two(settings.h12 ? t.hour % 12 || 12 : t.hour) + ':' + two(t.minute);
   if ($('clock').textContent !== clockText) {
-    $('clock').textContent = clockText;
+    const colon = document.createElement('span');
+    colon.textContent = ':';
+    $('clock').replaceChildren(clockText.slice(0, 2), colon, clockText.slice(3));
     if (document.body.dataset.skin === 'flip' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       $('clock').animate?.(
         [{ transform: 'perspective(6em) rotateX(-50deg)' }, { transform: 'perspective(6em) rotateX(0deg)' }],
@@ -691,7 +804,7 @@ $('settings').onclick = () => {
       select('choose-zone', '時鐘地區', { ...names, device: '裝置本地時間' }, settings.zone) +
       select('choose-city', '天氣地區', { hk: '香港天文台' }, 'hk') +
       select('choose-second', '第二時區', { off: '關閉', ...names }, settings.secondZone) +
-      select('choose-layout', '顯示模式', { board: '資訊板', clock: '純時鐘' }, settings.layout) +
+      select('choose-layout', '顯示模式', { board: '資訊板', clock: '純時鐘', weather: '全頁天氣鐘' }, settings.layout) +
       select('choose-hour', '時間格式', { 24: '24 小時', 12: '12 小時' }, settings.h12 ? 12 : 24) +
       select('choose-sec', '秒數', { show: '顯示', hide: '隱藏' }, settings.seconds ? 'show' : 'hide') +
       select('choose-clock-card', '時鐘卡片大小', cardOptions, settings.clockCard || 'regular') +
@@ -786,6 +899,10 @@ const hkToday = () => new Date(Date.now() + 28800000).toISOString().slice(0, 10)
 let weatherDay = '',
   weatherId = 0,
   weatherAt = 0;
+function weatherDue() {
+  const interval = settings.layout === 'weather' ? 300 : 900;
+  return seconds() - weatherAt >= interval || weatherDay !== hkToday();
+}
 // Both providers supply the same weather codes and a day/night flag for the weather location.
 function weatherScene({ weather_code: code, is_day: daylight, description }) {
   if ([95, 96, 99].includes(code)) return 'storm';
@@ -797,6 +914,22 @@ function weatherScene({ weather_code: code, is_day: daylight, description }) {
   if (code === 0 || description === '炎熱' || description === '乾燥') return 'sun';
   if (code === 1 || code === 2 || ['清涼', '溫暖', '潮濕', '寒冷'].includes(description)) return 'clouds';
   return '';
+}
+function showClockWeather(c, observation, stale) {
+  const summary = $('clock-conditions');
+  const label = $('clock-observation');
+  if (!c) {
+    summary.textContent = stale ? '暫時未能取得天氣' : '正在更新天氣…';
+    label.textContent = stale ? '按此重試' : '';
+    return;
+  }
+  const description = c.description || condition(c.weather_code, c.is_day)[0];
+  summary.innerHTML =
+    (c.weather_code === null ? '' : weatherImage(c.weather_code, c.is_day)) +
+    '<strong>' + quantity(c.temperature_2m) + '</strong><div>' +
+    escapeText(description) +
+    '<small>' + icon('droplet') + '濕度 ' + quantity(c.relative_humidity_2m, '%') + '</small></div>';
+  label.textContent = stale ? '上次紀錄 ' + observation : observation + ' 更新';
 }
 function showWeather(payload, failed = false) {
   const target = $('weather');
@@ -810,6 +943,7 @@ function showWeather(payload, failed = false) {
     delete tile.dataset.daylight;
   }
   if (!payload) {
+    showClockWeather(null, '', failed);
     target.innerHTML =
       '<div class="no-weather">' +
       icon(failed ? 'cloud-off' : 'cloud') +
@@ -823,7 +957,10 @@ function showWeather(payload, failed = false) {
     at,
   } = payload;
   const stale = failed || seconds() - at > 5400 || d.time[0] !== hkToday();
-  const observation = new Date(at * 1000 + 28800000).toISOString().slice(11, 16);
+  const observed = new Date(at * 1000 + 28800000).toISOString();
+  const observation = observed.slice(11, 16);
+  const day = observed.slice(0, 10) === hkToday() ? '' : observed.slice(5, 10).replace('-', '/') + ' ';
+  showClockWeather(c, day + observation, stale);
   $('weather-time').textContent = (stale ? '上次 ' : '') + observation;
   $('weather-time').classList.toggle('stale', stale);
   target.innerHTML =
@@ -913,6 +1050,7 @@ async function loadWeather() {
     key = 'weather.hk',
     cached = get(key);
   $('weather-refresh').classList.add('busy');
+  $('clock-refresh').setAttribute('aria-busy', 'true');
   showWeather(cached);
   refreshSun(id);
   try {
@@ -931,10 +1069,13 @@ async function loadWeather() {
       if (cached) toast('天氣更新失敗，暫時顯示上次預報。');
     }
   } finally {
-    if (id === weatherId) $('weather-refresh').classList.remove('busy');
+    if (id === weatherId) {
+      $('weather-refresh').classList.remove('busy');
+      $('clock-refresh').removeAttribute('aria-busy');
+    }
   }
 }
-$('weather-refresh').onclick = loadWeather;
+$('weather-refresh').onclick = $('clock-refresh').onclick = loadWeather;
 $('share').onclick = () => {
   openPanel(
     'share',
@@ -1219,7 +1360,7 @@ function resume() {
   if (settings.zone === 'device') formatter = clockFormatter();
   tick();
   render();
-  if (seconds() - weatherAt >= 900 || weatherDay !== hkToday()) loadWeather();
+  if (weatherDue()) loadWeather();
   else loadWarnings();
   if (keepOn && !wakeLock) keepAwake();
 }
@@ -1238,6 +1379,7 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'still.timer') timer = get('timer');
   if (e.key === 'still.manual' || e.key === 'still.settings') render();
 });
+if (location.hash === '#weather-clock') settings.layout = 'weather';
 applySettings();
 render();
 loadWeather();
@@ -1246,7 +1388,7 @@ setInterval(() => {
 }, 1000);
 setInterval(() => {
   if (document.hidden) return;
-  if (seconds() - weatherAt >= 900 || weatherDay !== hkToday()) loadWeather();
+  if (settings.layout === 'weather' || weatherDue()) loadWeather();
   else loadWarnings();
   render();
 }, 300000);

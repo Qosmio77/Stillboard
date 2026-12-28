@@ -911,15 +911,52 @@ body.clock-only .date,
   --portrait: 77% 50%;
   --shade: linear-gradient(108deg, #071d29c7, #0a213591 46%, transparent 75%);
 }
+/* Match the active photograph even when the board itself has an illustrated background. */
+[data-photo='dawn'],
+:is([data-photo], .weather-clock)[data-clock-scene='dawn'] {
+  --photo: url(assets/dawn-photo.jpg);
+  --position: 50% 24%;
+  --portrait: 58% 50%;
+}
+[data-photo='sunrise'],
+:is([data-photo], .weather-clock)[data-clock-scene='sunrise'] {
+  --photo: url(assets/sunrise-photo.jpg);
+  --position: 50% 56%;
+  --portrait: 18% 50%;
+}
+[data-photo='midday'],
+:is([data-photo], .weather-clock)[data-clock-scene='midday'] {
+  --photo: url(assets/midday-photo.jpg);
+  --position: 50% 48%;
+  --portrait: 51% 50%;
+}
+[data-photo='afternoon'],
+:is([data-photo], .weather-clock)[data-clock-scene='afternoon'] {
+  --photo: url(assets/afternoon-photo.jpg);
+  --position: 50% 47%;
+  --portrait: 65% 50%;
+}
+[data-photo='sundown'],
+:is([data-photo], .weather-clock)[data-clock-scene='sundown'] {
+  --photo: url(assets/sundown-photo.jpg);
+  --position: 50% 40%;
+  --portrait: 94% 50%;
+}
+[data-photo='dusk'],
+:is([data-photo], .weather-clock)[data-clock-scene='dusk'] {
+  --photo: url(assets/dusk-photo.jpg);
+  --position: 50% 48%;
+  --portrait: 50% 50%;
+}
 [data-photo='twilight'],
-[data-phase='twilight'][data-photo='auto'] {
+:is([data-photo], .weather-clock)[data-clock-scene='twilight'] {
   --photo: url(assets/twilight-photo.jpg);
   --position: 50% 32%;
   --portrait: 92% 50%;
   --shade: linear-gradient(108deg, #0414299e, #05152e70 44%, transparent 76%);
 }
 [data-photo='golden'],
-[data-phase='golden'][data-photo='auto'] {
+:is([data-photo], .weather-clock)[data-clock-scene='golden'] {
   --photo: url(assets/golden-photo.jpg);
   --position: 50% 46%;
   --portrait: 51% 50%;

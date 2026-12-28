@@ -4,8 +4,9 @@ from threading import Thread
 from pathlib import Path
 from shutil import which
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from daylight import check_daylight
+from weather_clock import check_weather_clock
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -38,8 +39,20 @@ with sync_playwright() as p:
         ctx.set_offline(True)
         page.reload(timeout=10000)
         page.wait_for_function("document.querySelector('#clock').textContent !== '--:--'")
+        page.get_by_role('button', name='天氣鐘', exact=True).click()
+        expect(page.get_by_role('region', name='香港即時天氣')).to_contain_text('暫時未能取得天氣')
+        expect(page.get_by_text('按此重試')).to_be_visible()
+        page.wait_for_function("document.querySelector('#clock-photo').naturalWidth >= 1920")
+        page.get_by_role('button', name='時鐘字體').click()
+        page.evaluate('document.fonts.ready')
+        assert page.evaluate('[...document.fonts].filter(f => f.status === "loaded").length >= 6')
+        page.get_by_role('button', name='電子鐘').click()
+        page.get_by_role('button', name='套用').click()
+        page.reload(timeout=10000)
+        expect(page.locator('.digits')).to_have_attribute('data-typeface', 'digital')
         assert not errors, errors
         ctx.close()
     check_daylight(browser, base)
+    check_weather_clock(browser, base)
     browser.close()
 server.shutdown()

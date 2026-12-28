@@ -408,7 +408,7 @@
     use(profile || selected);
     anchor = nextIndex = 0;
     if (location.hash === '#info') history.replaceState(null, '', location.pathname + location.search);
-    if (settings.layout === 'clock') chooseLayout('board');
+    if (settings.layout !== 'board') chooseLayout('board');
     active = true;
     wall.hidden = false;
     document.body.classList.remove('mosaic', 'news-view', 'stacked', 'compact-overview');
@@ -804,7 +804,7 @@
   document.addEventListener(
     'keydown',
     (e) => {
-      if (!active || currentPanel || settings.layout === 'clock' || board.frame?.active()) return;
+      if (!active || currentPanel || settings.layout !== 'board' || board.frame?.active()) return;
       if (e.key === 'Escape') {
         if (gesture) endGesture();
         else if (focusCard) collapse();
@@ -856,7 +856,7 @@
       currentPanel ||
       editing ||
       document.hidden ||
-      settings.layout === 'clock' ||
+      settings.layout !== 'board' ||
       board.frame?.active()
     ) {
       resetCycle();
@@ -900,5 +900,5 @@
       render();
     },
   };
-  if (location.hash === '#wall' || (saved.active && !location.hash && settings.layout !== 'clock')) open();
+  if (location.hash === '#wall' || (saved.active && !location.hash && settings.layout === 'board')) open();
 })();

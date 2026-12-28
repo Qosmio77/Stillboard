@@ -539,7 +539,7 @@
   area.addEventListener(
     'touchend',
     (e) => {
-      if (!startPoint || currentPanel || settings.layout === 'clock') return;
+      if (!startPoint || currentPanel || settings.layout !== 'board') return;
       const x = e.changedTouches[0].clientX - startPoint.clientX;
       const y = e.changedTouches[0].clientY - startPoint.clientY;
       if (Math.abs(x) > 65 && Math.abs(x) > 1.8 * Math.abs(y)) step(x < 0 ? 1 : -1);
@@ -552,7 +552,7 @@
       e.defaultPrevented ||
       e.target.tagName === 'SELECT' ||
       currentPanel ||
-      settings.layout === 'clock' ||
+      settings.layout !== 'board' ||
       e.metaKey ||
       e.altKey ||
       e.ctrlKey
@@ -846,7 +846,7 @@
   let lastMinute = -1;
   function update() {
     if (window.Stillboard?.designer?.active()) return;
-    if (document.hidden || currentPanel || settings.layout === 'clock') {
+    if (document.hidden || currentPanel || settings.layout !== 'board') {
       restart();
       return;
     }

@@ -1,3 +1,9 @@
+# v1.2.0 — Full-page weather clock
+
+- Open `#weather-clock` for a large clock, date and Hong Kong Observatory weather. Readings refresh every five minutes and show the last saved report when offline.
+- Follow the main clock's sunrise and sunset through nine Hong Kong photographs, or choose a fixed background.
+- Preview six clock typefaces and save a favourite on this device. The weather clock, dashboard and clock-only view share the selection.
+
 # v1.1.0 — Automatic night mode
 
 - Switch to night mode at sunset and back to day mode at sunrise. Choose the device's time zone or the main clock's city in display settings.

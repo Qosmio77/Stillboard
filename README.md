@@ -16,6 +16,14 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open [localhost](http://127.0.0.1:8080/). Tap the clock for a full-screen view, choose 日常 for daily tasks or 自訂 to arrange cards. Use the share button on a **public HTTPS deployment** to send its address to another device. A localhost address works only on the device running the server.
 
+## Full-page weather clock
+
+Tap **天氣鐘** on the clock card or append `#weather-clock` to the display URL. While visible, this view checks the Hong Kong Observatory every five minutes for temperature, humidity and current conditions. Tap the observation time to refresh. Offline readings are marked as cached. Tap **資訊板** to return.
+
+The default **維港一日** background cycles through nine Hong Kong photographs from dawn to night. Timing follows sunrise and sunset in the primary clock's region, independently of the interface's night mode. The photos are available offline after the first successful cache. Pick a single photo in the palette to keep it on screen, or choose **維港一日** to resume automatic changes.
+
+Tap **Aa** to preview six numeral styles directly on the clock. **套用** saves the selection on this device for the weather clock, dashboard and clock-only view. Close the picker or press Escape to cancel. All styles are also in **主題與字體** and work offline once cached.
+
 ## Automatic night mode
 
 On first use, Stillboard switches to night mode at sunset and back to day mode at sunrise in the device's time zone. Open **設定 → 日夜模式** to see today's times, follow the main clock's city instead, use fixed hours, or keep day or night mode on. In either solar mode, tap the sun or moon to override it temporarily. Tap again or wait for the next sunrise or sunset to resume automatic switching.
